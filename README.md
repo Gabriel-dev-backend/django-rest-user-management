@@ -28,6 +28,7 @@ The project focuses on implementing authentication, access control, and data val
 - Djoser
 - DRF Authtoken
 - SQLite
+- Pipenv
 - Insomnia
 - Visual Studio Code
 - Git and GitHub
@@ -45,15 +46,140 @@ The project focuses on implementing authentication, access control, and data val
 
 This project provides practical experience in REST API authentication, authorization, user account management, data serialization, input validation, database relationships, and backend application security.
 
-## API Testing
+## Installation and Setup
+
+### Prerequisites
+
+Before running the project, ensure that the following tools are installed:
+
+- Python 3.12
+- Pip
+- Pipenv
+- Git
+- Insomnia (optional, for manual API testing)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Gabriel-dev-backend/django-rest-user-management.git
+cd django-rest-user-management
+```
+
+### 2. Install project dependencies
+
+Install the dependencies defined in the `Pipfile.lock`:
+
+```bash
+pipenv sync
+```
+
+### 3. Activate the virtual environment
+
+```bash
+pipenv shell
+```
+
+### 4. Configure environment variables
+
+Create a local `.env` file using the provided `.env.example` template:
+
+```bash
+cp .env.example .env
+```
+
+Update the environment variables with the appropriate values for your local development environment.
+
+The `.env` file must not be committed to version control.
+
+### 5. Apply database migrations
+
+```bash
+python manage.py migrate
+```
+
+### 6. Create a superuser
+
+Create an administrator account to access the Django administration panel:
+
+```bash
+python manage.py createsuperuser
+```
+
+Follow the instructions displayed in the terminal to configure the administrator account.
+
+### 7. Start the development server
+
+```bash
+python manage.py runserver
+```
+
+The application will be available at:
+
+```text
+http://127.0.0.1:8000/
+```
+
+The ratings API can be accessed at:
+
+```text
+http://127.0.0.1:8000/api/ratings
+```
+
+The Django administration panel can be accessed at:
+
+```text
+http://127.0.0.1:8000/admin/
+```
+
+## API Endpoints
+
+The API provides endpoints for retrieving and creating menu item ratings.
+
+### Available Endpoints
+
+| Method | Endpoint | Description | Authentication |
+|---|---|---|---|
+| `GET` | `/api/ratings` | Retrieve all submitted ratings | Not required |
+| `POST` | `/api/ratings` | Submit a new menu item rating | Required |
+
+### Authentication Requirements
+
+POST requests require authentication. Authentication tokens
+can be generated through the Django administration panel.
+
+Include the following header when submitting a rating:
+
+```http
+Authorization: Token <your_token>
+```
+
+### Request Fields
+
+| Field | Data Type | Required | Description |
+|---|---|---|---|
+| `menuitem_id` | Integer | Yes | Identifier of the menu item being rated |
+| `rating` | Integer | Yes | Rating value between 0 and 5 |
+| `user` | Integer | No | User ID, defaults to the authenticated user |
+
+### HTTP Status Codes
+
+| Status Code | Description |
+|---|---|
+| `200 OK` | Ratings retrieved successfully |
+| `201 Created` | Rating created successfully |
+| `400 Bad Request` | Invalid request data or duplicate rating |
+| `401 Unauthorized` | Missing or invalid authentication credentials |
+| `403 Forbidden` | Permission denied or session authentication failure |
+| `405 Method Not Allowed` | Unsupported HTTP method |
+
+### API Testing
 
 The API was manually tested using Insomnia to verify:
 
-- Public access to retrieve ratings.
-- Authentication requirements for submitting ratings.
-- Token-based authentication.
-- Prevention of duplicate ratings.
-- Validation of rating values between 0 and 5.
+- Successful rating creation using token-based authentication.
+- Prevention of duplicate ratings from the same user.
+- Rating creation by different users for the same menu item.
+- Public access to retrieve stored ratings.
 
 ### Test 01: Create a rating with token authentication
 
@@ -234,6 +360,17 @@ that public read access is correctly configured.
 | 04 | Public rating retrieval | 200 | 200 | Passed |
 
 All four manual API tests passed successfully.
+
+## Future Improvements
+
+- [ ] Extend manual API test coverage.
+- [ ] Prevent rating user impersonation.
+- [ ] Implement database-level uniqueness constraints.
+- [ ] Implement database-level rating validation.
+- [ ] Add automated API tests using Django REST Framework.
+- [ ] Implement rating filtering and pagination.
+- [ ] Add Swagger/OpenAPI documentation.
+- [ ] Configure GitHub Actions for automated testing.
 
 ## Project Status
 
